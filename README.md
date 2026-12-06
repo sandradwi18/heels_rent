@@ -44,6 +44,24 @@ HeelsRent adalah sistem informasi manajemen persewaan sepatu heels dan ankle boo
     # Build & deploy ke Firebase Hosting
     flutter build web --release --no-wasm-dry-run
     firebase deploy --only hosting
+### Akun Demo
+
+Aplikasi menggunakan **Firebase Authentication** yang terintegrasi dengan koleksi `users` pada **Cloud Firestore** untuk memisahkan hak akses antara Admin dan Pelanggan. Gunakan kredensial akun simulasi berikut untuk menguji aplikasi pada **`https://heels-rent.web.app`**:
+
+| Peran (Role) | Email | Password | Hak Akses Utama |
+|--------------|-------|----------|-----------------|
+| **Admin** | `admin@heelsrent.com` | `admin123` | Kelola katalog heels (Tambah, Ubah, Hapus varian & URL foto), ubah status ketersediaan unit, dan konfirmasi/kelola seluruh pesanan sewa |
+| **Pelanggan** | `pelanggan@heelsrent.com` | `pelanggan123` | Eksplorasi katalog sepatu heels & ankle boots, cek ukuran/tinggi hak/harga, ajukan pesanan sewa, dan pantau status penyewaan |
+
+### Tabel Uji Coba Sistem 
+
+| # | Skenario Pengujian | Langkah Pengujian | Hasil yang Diharapkan | Hasil Uji |
+|---|--------------------|-------------------|-----------------------|-----------|
+| 1 | Login Akun Demo Admin | Masuk menggunakan `admin@heelsrent.com` / `admin123` | Masuk ke tampilan Admin dengan tombol **+ Tambah Varian**, ikon Edit, dan Hapus aktif | ✅ Lulus |
+| 2 | Login Akun Demo Pelanggan | Masuk menggunakan `pelanggan@heelsrent.com` / `pelanggan123` | Masuk ke tampilan Pelanggan dengan tombol **Sewa Sekarang** pada unit tersedia | ✅ Lulus |
+| 3 | CRUD & Sinkronisasi Real-time | Admin menambah/mengubah unit heels dan URL gambar | Perubahan langsung muncul di layar Pelanggan tanpa perlu memuat ulang halaman | ✅ Lulus |
+| 4 | Pengajuan Pesanan Sewa | Pelanggan memilih heels tersedia, mengisi tanggal & durasi sewa | Total biaya dihitung otomatis, dokumen masuk ke collection `orders` di Firestore | ✅ Lulus |
+| 5 | Persistensi Data & Hosting | Tekan **F5** pada `https://heels-rent.web.app` | Sesi login, daftar katalog bergambar, dan riwayat pesanan tetap tersimpan permanen | ✅ Lulus |
 
 ### Akun Simulasi & Login
 
