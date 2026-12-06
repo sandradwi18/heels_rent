@@ -12,7 +12,7 @@ Sistem Informasi Persewaan Sepatu Heels — aplikasi berbasis web dan mobile unt
 
 ## Deskripsi Singkat
 
-HeelsRent adalah sistem informasi manajemen persewaan sepatu heels dan ankle boots wanita yang membantu pemilik/admin mengelola inventaris unit, foto katalog, ukuran sepatu, tinggi hak, status ketersediaan, serta pemrosesan pesanan sewa secara digital. Aplikasi dibangun menggunakan Flutter dan di-deploy ke Firebase Hosting agar dapat diakses secara responsif baik melalui perangkat mobile maupun desktop/web (Chrome).
+HeelsRent adalah sistem informasi manajemen persewaan sepatu heels dan ankle boots wanita yang membantu pemilik/admin mengelola inventaris unit, foto katalog, ukuran sepatu, tinggi hak, status ketersediaan, serta pemrosesan pesanan sewa secara digital. Aplikasi dibangun menggunakan Flutter dan di-deploy ke Firebase Hosting agar dapat diakses secara responsif baik melalui perangkat mobile maupun desktop/web (Chrome). 
 
 **Masalah yang diselesaikan:**
 1. Pencatatan ketersediaan unit heels, ukuran, dan jadwal sewa yang manual serta rentan bentrok jadwal
@@ -45,38 +45,3 @@ flutter run -d chrome
 # Build & deploy ke Firebase Hosting
 flutter build web --release --no-wasm-dry-run
 firebase deploy --only hosting
-
-Akun Simulasi & Login
-Aplikasi menggunakan Firebase Authentication dengan pemisahan hak akses (multi-role) berdasarkan profil pengguna di Cloud Firestore:
-
-Pelanggan: Dapat mendaftar langsung melalui halaman Daftar menggunakan email dan password simulasi, lalu login untuk melihat katalog dan membuat pesanan sewa.
-
-Admin: Akun dengan field peran: "admin" pada dokumen users/{uid} di Cloud Firestore untuk mengakses panel kelola katalog (Tambah, Ubah, Hapus varian heels) dan manajemen pesanan.
-
-
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}
-
-
-heels_rent/
-├── lib/
-│   ├── main.dart                    # Entry point, UI katalog, form CRUD, & manajemen sewa
-│   ├── firebase_options.dart        # Konfigurasi koneksi proyek Firebase
-│   ├── models/
-│   │   └── heels_item.dart          # Model data unit sepatu heels & pesanan
-│   └── services/
-│       └── layanan_firestore.dart   # Abstraksi CRUD, auto-seed data awal, & stream Firestore
-├── web/
-│   ├── index.html                   # Entry HTML Flutter Web
-│   └── manifest.json                # Konfigurasi PWA Web App
-├── test/
-│   └── widget_test.dart             # Pengujian widget aplikasi
-├── firebase.json                    # Konfigurasi Firebase Hosting
-├── pubspec.yaml                     # Daftar dependencies Flutter & Firebase
-└── README.md                        # Dokumentasi proyek
