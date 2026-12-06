@@ -25,8 +25,7 @@ HeelsRent adalah sistem informasi manajemen persewaan sepatu heels dan ankle boo
 
 - **Live Web App (Firebase Hosting):** https://heels-rent.web.app
 - **Repository GitHub:** https://github.com/sandradwi18/heels_rent
-- **Desain Figma (Wireframe Minggu 4):** -
-- **Tautan YouTube:** -
+- **Desain Figma (Wireframe Minggu 4):** https://www.figma.com/design/PFLuopLPVjNlw911TWMTyW/23.01.55.0008-HeelsRent-wireframe?node-id=0-1&t=n622tWlYJBH6BSoz-1
 
 ## Cara Menjalankan
 
