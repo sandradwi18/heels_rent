@@ -12,7 +12,7 @@ Sistem Informasi Persewaan Sepatu Heels — aplikasi berbasis web dan mobile unt
 
 ## Deskripsi Singkat
 
-HeelsRent adalah sistem informasi manajemen persewaan sepatu heels dan ankle boots wanita yang membantu pemilik/admin mengelola inventaris unit, foto katalog, ukuran sepatu, tinggi hak, status ketersediaan, serta pemrosesan pesanan sewa secara digital. Aplikasi dibangun menggunakan Flutter dan di-deploy ke Firebase Hosting agar dapat diakses secara responsif baik melalui perangkat mobile maupun desktop/web (Chrome). 
+HeelsRent adalah sistem informasi manajemen persewaan sepatu heels dan ankle boots wanita yang membantu pemilik/admin mengelola inventaris unit, foto katalog, ukuran sepatu, tinggi hak, status ketersediaan, serta pemrosesan pesanan sewa secara digital. Aplikasi dibangun menggunakan Flutter dan di-deploy ke Firebase Hosting agar dapat diakses secara responsif baik melalui perangkat mobile maupun desktop/web (Chrome).
 
 **Masalah yang diselesaikan:**
 1. Pencatatan ketersediaan unit heels, ukuran, dan jadwal sewa yang manual serta rentan bentrok jadwal
@@ -25,23 +25,134 @@ HeelsRent adalah sistem informasi manajemen persewaan sepatu heels dan ankle boo
 
 - **Live Web App (Firebase Hosting):** https://heels-rent.web.app
 - **Repository GitHub:** https://github.com/sandradwi18/heels_rent
-- **Desain Figma (Wireframe Minggu 4):** https://www.figma.com/design/PFLuopLPVjNlw911TWMTyW/23.01.55.0008-HeelsRent-wireframe?node-id=0-1&t=n622tWlYJBH6BSoz-1
+- **Desain Figma (Wireframe Minggu 4):** -
+- **Tautan YouTube:** -
 
 ## Cara Menjalankan
 
-```bash
-# Pastikan Flutter SDK terpasang dan terdeteksi
-flutter doctor
+    # Pastikan Flutter SDK terpasang dan terdeteksi
+    flutter doctor
 
-# Masuk ke folder project
-cd heels_rent
+    # Masuk ke folder project
+    cd heels_rent
 
-# Install dependencies
-flutter pub get
+    # Install dependencies
+    flutter pub get
 
-# Jalankan di Chrome (mode development)
-flutter run -d chrome
+    # Jalankan di Chrome (mode development)
+    flutter run -d chrome
 
-# Build & deploy ke Firebase Hosting
-flutter build web --release --no-wasm-dry-run
-firebase deploy --only hosting
+    # Build & deploy ke Firebase Hosting
+    flutter build web --release --no-wasm-dry-run
+    firebase deploy --only hosting
+
+### Akun Simulasi & Login
+
+Aplikasi menggunakan **Firebase Authentication** dengan pemisahan hak akses (*multi-role*) berdasarkan profil pengguna di Cloud Firestore:
+- **Pelanggan:** Dapat mendaftar langsung melalui halaman **Daftar** menggunakan email dan password simulasi, lalu login untuk melihat katalog dan membuat pesanan sewa.
+- **Admin:** Akun dengan field `peran: "admin"` pada dokumen `users/{uid}` di Cloud Firestore untuk mengakses panel kelola katalog (Tambah, Ubah, Hapus varian heels) dan manajemen pesanan.
+
+## Fitur Utama (MVP)
+
+| No | Fitur | Prioritas | Status |
+|----|-------|-----------|--------|
+| 1 | Login & Register dengan validasi email/password (Firebase Auth) | Must | ✅ |
+| 2 | Multi-role access control (Admin & Pelanggan) | Must | ✅ |
+| 3 | Katalog sepatu heels bergambar dengan pencarian & filter | Must | ✅ |
+| 4 | CRUD unit heels (kode, nama, ukuran, tinggi hak, harga/hari, URL foto) | Must | ✅ |
+| 5 | Pengajuan pesanan sewa dengan validasi tanggal & ketersediaan | Must | ✅ |
+| 6 | Sinkronisasi data real-time menggunakan Cloud Firestore (`StreamBuilder`) | Must | ✅ |
+| 7 | Tampilan responsif Web & Mobile | Should | ✅ |
+| 8 | Deployment produksi online via Firebase Hosting | Should | ✅ |
+| 9 | Payment gateway otomatis | Won't | — |
+| 10 | Notifikasi WhatsApp otomatis | Won't | — |
+
+## Tech Stack
+
+| Komponen | Teknologi |
+|----------|-----------|
+| Framework | Flutter (channel stable) |
+| Bahasa | Dart |
+| State & Data Stream | StreamBuilder + Cloud Firestore Real-time Listeners |
+| Target Platform | Web (Chrome / Firebase Hosting) — Mobile Responsive |
+| Desain UI | Figma & Material 3 |
+| Version Control | Git + GitHub |
+| Backend & Hosting | Firebase Spark — Authentication, Cloud Firestore, Firebase Hosting |
+
+## Struktur Database Firestore
+
+Tiga collection aktif di Cloud Firestore untuk mendukung operasional persewaan:
+
+| Collection | Doc ID | Field Utama |
+|---|---|---|
+| `users` | `uid` Firebase Auth | `id_pengguna`, `nama_lengkap`, `email`, `peran`, `dibuat_pada` |
+| `heels` | kode unit (`HR-01` …) | `kode`, `nama`, `size`, `tinggi_hak`, `harga_per_hari`, `tersedia`, `gambar_url`, `dibuat_pada` |
+| `orders` | auto-ID | `id_pesanan`, `id_pengguna`, `kode_heels`, `nama_heels`, `nama_pelanggan`, `tanggal_sewa`, `durasi_hari`, `total_harga`, `status`, `dibuat_pada` |
+
+`nama_heels` di-denormalisasi ke dalam dokumen `orders` agar riwayat penyewaan dapat ditampilkan dalam satu kali pembacaan tanpa operasi JOIN.
+
+Security Rules Firestore yang diterapkan:
+
+    rules_version = '2';
+    service cloud.firestore {
+      match /databases/{database}/documents {
+        match /{document=**} {
+          allow read, write: if request.auth != null;
+        }
+      }
+    }
+
+## Struktur Project
+
+    heels_rent/
+    ├── lib/
+    │   ├── main.dart                    # Entry point, UI katalog, form CRUD, & manajemen sewa
+    │   ├── firebase_options.dart        # Konfigurasi koneksi proyek Firebase
+    │   ├── models/
+    │   │   └── heels_item.dart          # Model data unit sepatu heels & pesanan
+    │   └── services/
+    │       └── layanan_firestore.dart   # Abstraksi CRUD, auto-seed data awal, & stream Firestore
+    ├── web/
+    │   ├── index.html                   # Entry HTML Flutter Web
+    │   └── manifest.json                # Konfigurasi PWA Web App
+    ├── test/
+    │   └── widget_test.dart             # Pengujian widget aplikasi
+    ├── firebase.json                    # Konfigurasi Firebase Hosting
+    ├── pubspec.yaml                     # Daftar dependencies Flutter & Firebase
+    └── README.md                        # Dokumentasi proyek
+
+## Style Guide
+
+**Warna**
+
+| Elemen | Warna | Kode |
+|--------|-------|------|
+| Latar layar utama | Krem / Putih lembut | `#FAF7FC` |
+| Permukaan kartu | Putih bersih | `#FFFFFF` |
+| Aksen utama | Ungu Plum Elegan | `#6D4C8C` |
+| Latar badge / aksen lembut | Lavender Muda | `#F3E8FF` |
+| Status tersedia | Hijau Lembut | `#2E7D32` / `#E8F5E9` |
+| Status disewa / galat | Merah Lembut | `#C62828` / `#FFEBEE` |
+
+**Tipografi & Tata Letak**
+- Menggunakan komponen **Material 3** dengan kartu membulat (*rounded cards*), badge kode unit (`HR-xx`), lencana status ketersediaan, serta bingkai gambar proporsional (`BoxFit.contain`) agar siluet sepatu heels tampil utuh.
+
+## Praktikum Cloud Firestore & Deployment
+
+Data katalog dan pesanan tersimpan permanen di Cloud Firestore dan di-hosting secara publik pada **`https://heels-rent.web.app`**.
+
+### Tabel Uji Aplikasi
+
+| # | Kasus uji | Langkah | Hasil yang diharapkan | Status |
+|---|-----------|---------|-----------------------|--------|
+| 1 | Login & Isolasi Peran | Login sebagai Admin vs Pelanggan | Admin melihat tombol Tambah/Edit/Hapus; Pelanggan melihat tombol Sewa | ✅ Lulus |
+| 2 | Tambah Varian Heels | Admin klik **+ Tambah Varian**, isi data & URL gambar | Unit baru muncul real-time di katalog dengan gambar utuh | ✅ Lulus |
+| 3 | Pengajuan Sewa | Pelanggan memilih unit tersedia & mengajukan sewa | Dokumen pesanan masuk ke Firestore & status diperbarui | ✅ Lulus |
+| 4 | Persistensi Data | Tekan **F5** / *Hard Refresh* di browser | Seluruh data katalog, gambar, dan pesanan tetap tampil | ✅ Lulus |
+| 5 | Hosting Produksi | Akses `https://heels-rent.web.app` dari perangkat lain | Aplikasi termuat cepat dan terhubung ke database Firestore | ✅ Lulus |
+
+### Perintah Verifikasi
+
+    flutter analyze
+    flutter build web --release --no-wasm-dry-run
+    firebase deploy --only hosting
